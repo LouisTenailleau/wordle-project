@@ -1,9 +1,9 @@
 # Projet Front
 
 ## Members:
-Louis TENAILLEAU-SERVANT
-Abderrahman YOUABD
-Nesrine REKAI
+Louis TENAILLEAU-SERVANT  
+Abderrahman YOUABD  
+Nesrine REKAI  
 
 ### TP group : 
 - [ ] TPA41
