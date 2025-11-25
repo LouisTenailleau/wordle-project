@@ -34,45 +34,50 @@
   </div>
 </template>
 
-<script setup>
-import { ref, watch } from "vue";
+<script>
+export default {
+  name: "PhysicalKeyboardInput",
 
-const props = defineProps({
-  modelValue: { type: String, default: "" },
-  maxLength: { type: Number, default: 5 }
-});
+  props: {
+    modelValue: { type: String, default: "" },
+    maxLength: { type: Number, default: 5 }
+  },
 
-const emit = defineEmits(["update:modelValue", "enter"]);
+  data() {
+    return {
+      currentWord: this.modelValue.slice(0, this.maxLength)
+    };
+  },
 
-const currentWord = ref(props.modelValue);
+  watch: {
+    modelValue(value) {
+      this.currentWord = (value || "").slice(0, this.maxLength);
+    },
 
-watch(
-  () => props.modelValue,
-  (value) => {
-    currentWord.value = (value || "").slice(0, props.maxLength);
-  }
-);
+    currentWord(value) {
+      this.$emit("update:modelValue", value);
+    }
+  },
 
-watch(currentWord, (value) => {
-  emit("update:modelValue", value);
-});
+  methods: {
+    onKeydown(event) {
+      const key = event.key;
 
-const onKeydown = (event) => {
-  const key = event.key;
+      if (key === "Enter") {
+        this.$emit("enter", this.currentWord);
+        return;
+      }
 
-  if (key === "Enter") {
-    emit("enter", currentWord.value);
-    return;
-  }
+      if (key === "Backspace") {
+        this.currentWord = this.currentWord.slice(0, -1);
+        return;
+      }
 
-  if (key === "Backspace") {
-    currentWord.value = currentWord.value.slice(0, -1);
-    return;
-  }
-
-  if (key.length === 1 && /^[a-zA-Z]$/.test(key)) {
-    if (currentWord.value.length < props.maxLength) {
-      currentWord.value += key.toLowerCase();
+      if (key.length === 1 && /^[a-zA-Z]$/.test(key)) {
+        if (this.currentWord.length < this.maxLength) {
+          this.currentWord += key.toLowerCase();
+        }
+      }
     }
   }
 };
