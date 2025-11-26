@@ -6,8 +6,7 @@
         <button
             v-for="key in row"
             :key="key"
-            class="btn"
-            :class="getKeyClass(key)"
+            class="btn btn-secondary"
             @click="pressKey(key)"
         >
           {{ key }}
@@ -26,12 +25,6 @@
 <script>
 export default {
   name: "VirtualKeyboardInput",
-  props: {
-    letterStatus: {
-      type: Object,
-      default: () => ({})
-    }
-  },
   data() {
     return {
       keys: [
@@ -50,16 +43,6 @@ export default {
     },
     pressDelete() {
       this.$emit("delete")
-    },
-    getKeyClass(key) {
-      const status = this.letterStatus[key]
-
-      return {
-        "btn-success": status === "correct",
-        "btn-warning": status === "present",
-        "btn-dark": status === "absent",
-        "btn-secondary": !status
-      }
     }
   }
 }
