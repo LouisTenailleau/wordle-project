@@ -3,7 +3,7 @@
     <Navbar />
     
     <main class="main">
-      <Home />
+      <router-view />
     </main>
 
     <Footer />

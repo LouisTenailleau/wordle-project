@@ -6,9 +6,12 @@
       </div>
 
       <div class="card-body text-center">
-        <button type="button" class="btn btn-primary btn-lg w-100 mb-3">
-          Jouer
-        </button>
+        <router-link to="/game">
+          <button type="button" class="btn btn-primary btn-lg w-100 mb-3">
+            Jouer
+          </button>
+        </router-link>
+        
 
         <hr>
 
