@@ -1,12 +1,18 @@
 import { createWebHistory, createRouter } from "vue-router";
-import App from "@/App";
+import Game from "@/components/Game.vue";
+import Home from "@/components/Home.vue";
 
 const routes = [
     {
         path: "/",
         name: "Home",
-        component: App, /* <--- Change it */
+        component: Home,
     },
+    {
+        path: '/game',
+        name: "Game",
+        component: Game
+    }
 ];
 
 const router = createRouter({
