@@ -14,7 +14,11 @@
                 <a class="nav-link active" href="#">Help</a>
             </li>
             <li class="nav-item">
-                <button type="button" class="btn btn-primary">Jouer</button>
+                <router-link to="/game">
+                    <button type="button" class="btn btn-primary">
+                        Jouer
+                    </button>
+                </router-link>
             </li>
             <li class="nav-item">
                 <a class="nav-link disabled" href="#">Quitter</a>
