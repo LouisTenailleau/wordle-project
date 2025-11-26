@@ -10,7 +10,7 @@ Nesrine REKAI
 - [ ] TPA42
 - [ ] TPA51
 - [X] TPA52
-- [] Not selected
+- [ ] Not selected
 
 
 
