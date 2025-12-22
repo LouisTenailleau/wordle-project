@@ -31,6 +31,7 @@
 <script>
 export default {
   name: "VirtualKeyboardInput",
+
   data() {
     return {
       keys: [
@@ -40,6 +41,7 @@ export default {
       ]
     }
   },
+
   methods: {
     pressKey(key) {
       this.$emit("letter-pressed", key)
@@ -50,15 +52,21 @@ export default {
     pressDelete() {
       this.$emit("delete")
     }
+  },
+
+  mounted() {
+  },
+
+  unmounted() {
   }
 }
 </script>
 
 <style scoped>
 .keyboard-key {
-  width: 50px;       /* largeur fixe pour toutes les touches */
-  height: 50px;      /* hauteur uniforme */
-  padding: 0;        /* enlever padding par défaut */
-  font-size: 1.2rem; /* texte un peu plus grand */
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  font-size: 1.2rem;
 }
 </style>
