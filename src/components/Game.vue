@@ -5,7 +5,7 @@
         <small>Partie commencée le {{ formattedStartDate }}</small>
       </div>
       <div class="game-controls">
-        <TempsRestant ref="tempsRestantRef" @temps-ecoule="handleTempsEcoule" @abandonner="abandonGame" @nouvelle-tentative="handleNouvelleTentative" />
+        <TempsRestant :key="timerKey" ref="tempsRestantRef" @temps-ecoule="handleTempsEcoule" @abandonner="abandonGame" @nouvelle-tentative="handleNouvelleTentative" />
         <button 
           type="button" 
           class="btn-abandon" 
@@ -94,6 +94,7 @@ export default {
       maxAttempts: 6,
       absentLetters: new Set(),
       isWin: false,
+      timerKey: 0,
     };
   },
 
@@ -125,10 +126,9 @@ export default {
         this.isWin = false;
         this.submittedWords = [];
         this.currentWord = "";
-        // Réinitialiser le chronomètre
-        if (this.$refs.tempsRestantRef) {
-          this.$refs.tempsRestantRef.recommencer();
-        }
+        this.absentLetters.clear();
+        this.timerKey += 1; 
+
       } catch (e) {
         console.error("Erreur new-game", e);
       }
@@ -140,13 +140,8 @@ export default {
       this.$router.push("/gameover");
     },
 
-    handleNouvelleTentative() {
-      if (this.isFinished) return;
-      // Réinitialiser complètement pour une nouvelle tentative fraîche
-      this.currentWord = "";
-      this.submittedWords = [];
-      this.absentLetters.clear();
-      // Le chronomètre est déjà réinitialisé par le composant TempsRestant
+    async handleNouvelleTentative() {
+      await this.loadNewGame();
     },
 
     addLetter(letter) {
