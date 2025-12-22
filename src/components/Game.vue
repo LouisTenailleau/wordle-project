@@ -4,13 +4,13 @@
       <WordDisplay
         v-for="(word, index) in submittedWords"
         :key="index"
-        :word="word"
+        :letters="word"
         :maxLength="5"
       />
     </div>
 
     <WordDisplay
-      :word="currentWord"
+      :letters="currentLetters"
       :maxLength="5"
       class="mb-3"
       @letter-pressed="addLetter"
@@ -40,12 +40,19 @@ export default {
       currentWord: "",
       submittedWords: [],
       secretWord: "",
-      baseUrl: "https://vue-project-backend-eta.vercel.app"
-    }
+      baseUrl: "https://vue-project-backend-eta.vercel.app",
+      maxAttempts: 6
+    };
   },
 
-  async created() {
+  async mounted() {
     await this.loadNewGame();
+  },
+
+  computed: {
+    currentLetters() {
+      return this.currentWord.split("").map(l => ({ letter: l.toUpperCase(), status: "current" }));
+    }
   },
 
   methods: {
@@ -63,7 +70,7 @@ export default {
 
     addLetter(letter) {
       if (this.currentWord.length < 5) {
-        this.currentWord += letter;
+        this.currentWord += letter.toUpperCase();
       }
     },
 
@@ -71,12 +78,67 @@ export default {
       this.currentWord = this.currentWord.slice(0, -1);
     },
 
-    handleEnter() {
-      if (this.currentWord.length === 5) {
-        this.submittedWords.push(this.currentWord);
-        console.log("Mot soumis :", this.currentWord);
-        this.currentWord = "";
+    async handleEnter() {
+      if (this.currentWord.length !== 5) return;
+
+      if (this.submittedWords.length >= this.maxAttempts) {
+        alert(`😢 Partie terminée ! Le mot était "${this.secretWord.toUpperCase()}"`);
+        return;
       }
+
+      try {
+        const response = await axios.post(
+          `${this.baseUrl}/api/check-word`,
+          { word: this.currentWord.toLowerCase() }
+        );
+
+        if (!response.data.isWord) {
+          alert("Ce mot n'existe pas !");
+          return;
+        }
+
+        const evaluatedWord = this.compareWords(this.currentWord, this.secretWord);
+        this.submittedWords.push(evaluatedWord);
+
+        if (this.currentWord.toLowerCase() === this.secretWord.toLowerCase()) {
+          alert("🎉 Bravo, mot trouvé !");
+          return;
+        }
+
+        this.currentWord = "";
+      } catch (e) {
+        console.error("Erreur check-word", e);
+      }
+    },
+
+    compareWords(guess, secret) {
+      const result = [];
+      const secretLetters = secret.toLowerCase().split("");
+      const used = Array(secretLetters.length).fill(false);
+
+      for (let i = 0; i < guess.length; i++) {
+        if (guess[i].toLowerCase() === secretLetters[i]) {
+          result[i] = { letter: guess[i].toUpperCase(), status: "correct" };
+          used[i] = true;
+        }
+      }
+
+      for (let i = 0; i < guess.length; i++) {
+        if (result[i]) continue;
+
+        const index = secretLetters.findIndex(
+          (l, idx) => l === guess[i].toLowerCase() && !used[idx]
+        );
+
+        if (index !== -1) {
+          result[i] = { letter: guess[i].toUpperCase(), status: "present" };
+          used[index] = true;
+        } else {
+          result[i] = { letter: guess[i].toUpperCase(), status: "absent" };
+        }
+      }
+
+      return result;
     }
   }
 };
