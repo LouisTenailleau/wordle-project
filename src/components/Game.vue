@@ -1,12 +1,15 @@
 <template>
   <div class="container d-flex flex-column justify-content-center align-items-center min-vh-100">
-    <div class="mb-3 w-100 d-flex justify-content-between">
+    <div class="mb-3 w-100 d-flex justify-content-between align-items-start">
       <div v-if="startTime">
         <small class="text-muted">Partie commencée le {{ formattedStartDate }}</small>
       </div>
-      <button type="button" class="btn btn-outline-danger btn-sm" @click="abandonGame" :disabled="isFinished">
-        Abandonner
-      </button>
+      <div class="d-flex align-items-center gap-3">
+        <TempsRestant ref="tempsRestantRef" @temps-ecoule="handleTempsEcoule" @abandonner="abandonGame" />
+        <button type="button" class="btn btn-outline-danger btn-sm" @click="abandonGame" :disabled="isFinished">
+          Abandonner
+        </button>
+      </div>
     </div>
 
     <div v-if="isWin" class="alert alert-success mb-4 text-center" role="alert">
@@ -55,9 +58,10 @@
 import axios from 'axios';
 import WordDisplay from '@/components/WordDisplay.vue';
 import VirtualKeyboardInput from '@/components/VirtualKeyboardInput.vue';
+import TempsRestant from '@/components/TempsRestant.vue';
 
 export default {
-  components: { WordDisplay, VirtualKeyboardInput },
+  components: { WordDisplay, VirtualKeyboardInput, TempsRestant },
 
   data() {
     return {
@@ -101,9 +105,19 @@ export default {
         this.isWin = false;
         this.submittedWords = [];
         this.currentWord = "";
+        // Réinitialiser le chronomètre
+        if (this.$refs.tempsRestantRef) {
+          this.$refs.tempsRestantRef.recommencer();
+        }
       } catch (e) {
         console.error("Erreur new-game", e);
       }
+    },
+    
+    handleTempsEcoule() {
+      if (this.isFinished) return;
+      this.finishGame("échec", this.submittedWords.length);
+      this.$router.push("/gameover");
     },
 
     addLetter(letter) {
@@ -200,6 +214,11 @@ export default {
       const durationSeconds = Math.round(
         (endTime - this.startTime) / 1000
       );
+
+      // Arrêter le chronomètre quand la partie se termine
+      if (this.$refs.tempsRestantRef) {
+        this.$refs.tempsRestantRef.arreter();
+      }
 
       this.$store.commit("addGame", {
         date: new Date(this.startTime).toISOString(),
