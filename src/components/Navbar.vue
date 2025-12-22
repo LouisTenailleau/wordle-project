@@ -16,7 +16,9 @@
                 </router-link>
             </li>
             <li class="nav-item">
-                <a class="nav-link active" href="#">Help</a>
+                <router-link to="/stats">
+                    <a class="nav-link" href="#">Stats</a>
+                </router-link>
             </li>
             <li class="nav-item">
                 <router-link to="/game">
