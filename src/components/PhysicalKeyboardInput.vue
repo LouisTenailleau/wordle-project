@@ -6,7 +6,7 @@
 
   Behavior:
     - Accepts only A–Z letters (case-insensitive).
-    - Converts input to lowercase automatically.
+    - Converts input to uppercase automatically.
     - Stops accepting input after maxLength characters.
     - Backspace removes the last character.
 
@@ -73,9 +73,10 @@ export default {
         return;
       }
 
+      // Ajout en MAJUSCULE
       if (key.length === 1 && /^[a-zA-Z]$/.test(key)) {
         if (this.currentWord.length < this.maxLength) {
-          this.currentWord += key.toLowerCase();
+          this.currentWord += key.toUpperCase();
         }
       }
     }
