@@ -1,5 +1,5 @@
 <template>
-  <div class="d-flex gap-2 p-2 border rounded" tabindex="0" @keydown="onKeydown">
+  <div class="d-flex gap-2 p-2 border rounded">
     <div
       v-for="i in maxLength"
       :key="i"
@@ -23,33 +23,12 @@ export default {
       type: Number,
       default: 5
     }
-  },
-  emits: ["letter-pressed", "delete", "enter"],
-  methods: {
-    onKeydown(event) {
-      const key = event.key;
-
-      if (key === "Enter") {
-        this.$emit("enter");
-        return;
-      }
-
-      if (key === "Backspace") {
-        this.$emit("delete");
-        return;
-      }
-
-      if (key.length === 1 && /^[a-zA-Z]$/.test(key)) {
-        this.$emit("letter-pressed", key.toUpperCase());
-      }
-    }
   }
 };
 </script>
 
 <style scoped>
 div {
-  cursor: text;
   user-select: none;
 }
 .cell {
@@ -58,21 +37,26 @@ div {
   line-height: 45px;
   border: 2px solid #ccc;
   border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .correct {
   background-color: #6aaa64;
   color: white;
+  border-color: #6aaa64;
 }
 
 .present {
   background-color: #ffd000;
-  color: black;
+  color: white;
+  border-color: #ffd000;
 }
 
 .absent {
-  background-color: #b7b7b7;
-  color: black;
+  background-color: #787c7e;
+  color: white;
+  border-color: #787c7e;
 }
-
 </style>

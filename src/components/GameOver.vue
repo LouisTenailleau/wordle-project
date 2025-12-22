@@ -6,6 +6,11 @@
       <p class="gameover-message">Vous n'avez pas trouvé le mot à temps.</p>
       
       <div class="gameover-actions">
+          <router-link to="/game">
+            <button type="button" class="btn-retry">
+              Nouvelle partie
+          </button>
+        </router-link>
         <router-link to="/">
           <button type="button" class="btn-home">
             Revenir à la page principale
@@ -82,7 +87,29 @@ export default {
 }
 
 .gameover-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
   animation: fadeInUp 0.6s ease 0.6s both;
+}
+
+.btn-retry {
+  background: white;
+  color: #eb3349;
+  border: none;
+  padding: 1rem 2.5rem;
+  border-radius: 30px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.btn-retry:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 
 .btn-home {
