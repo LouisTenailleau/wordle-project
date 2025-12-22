@@ -148,6 +148,7 @@ export default {
           this.finishGame("succès", attemptNumber);
         } else if (attemptNumber >= this.maxAttempts) {
           this.finishGame("échec", attemptNumber);
+          this.$router.push("/gameover");
         }
 
         this.currentWord = "";
