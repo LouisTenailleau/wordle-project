@@ -1,55 +1,75 @@
 <template>
-  <div class="container d-flex flex-column justify-content-center align-items-center min-vh-100">
-    <div class="mb-3 w-100 d-flex justify-content-between align-items-start">
-      <div v-if="startTime">
-        <small class="text-muted">Partie commencée le {{ formattedStartDate }}</small>
+  <div class="game-container" :class="{ 'game-finished': isFinished, 'game-won': isWin, 'game-lost': isFinished && !isWin }">
+    <div class="game-header">
+      <div v-if="startTime" class="game-start-info">
+        <small>Partie commencée le {{ formattedStartDate }}</small>
       </div>
-      <div class="d-flex align-items-center gap-3">
-        <TempsRestant ref="tempsRestantRef" @temps-ecoule="handleTempsEcoule" @abandonner="abandonGame" />
-        <button type="button" class="btn btn-outline-danger btn-sm" @click="abandonGame" :disabled="isFinished">
-          Abandonner
+      <div class="game-controls">
+        <TempsRestant ref="tempsRestantRef" @temps-ecoule="handleTempsEcoule" @abandonner="abandonGame" @nouvelle-tentative="handleNouvelleTentative" />
+        <button 
+          type="button" 
+          class="btn-abandon" 
+          @click="abandonGame" 
+          :disabled="isFinished"
+        >
+          <span>Abandonner</span>
         </button>
       </div>
     </div>
 
-    <div v-if="isWin" class="alert alert-success mb-4 text-center" role="alert">
-      <h2 class="mb-3">🎉 Victoire !</h2>
-      <p class="mb-0">Félicitations, vous avez trouvé le mot !</p>
+    <transition name="victory">
+      <div v-if="isWin" class="victory-banner">
+        <div class="victory-content">
+          <div class="victory-icon">🎉</div>
+          <h2 class="victory-title">Victoire !</h2>
+          <p class="victory-message">Félicitations, vous avez trouvé le mot !</p>
+        </div>
+      </div>
+    </transition>
+
+    <div class="words-container">
+      <transition-group name="word" tag="div" class="submitted-words">
+        <WordDisplay
+          v-for="(word, index) in submittedWords"
+          :key="index"
+          :letters="word"
+          :maxLength="5"
+          class="word-item"
+        />
+      </transition-group>
     </div>
 
-    <div class="mb-3">
+    <transition name="current-word">
       <WordDisplay
-        v-for="(word, index) in submittedWords"
-        :key="index"
-        :letters="word"
+        v-if="!isFinished"
+        :letters="currentLetters"
         :maxLength="5"
+        class="current-word-display"
+        @letter-pressed="addLetter"
+        @delete="removeLetter"
+        @enter="handleEnter"
       />
-    </div>
+    </transition>
 
-    <WordDisplay
-      :letters="currentLetters"
-      :maxLength="5"
-      class="mb-3"
-      @letter-pressed="addLetter"
-      @delete="removeLetter"
-      @enter="handleEnter"
-    />
+    <transition name="keyboard">
+      <VirtualKeyboardInput
+        v-if="!isFinished"
+        :absent-letters="absentLetters"
+        @letter-pressed="addLetter"
+        @enter="handleEnter"
+        @delete="removeLetter"
+      />
+    </transition>
 
-    <VirtualKeyboardInput
-      v-if="!isFinished"
-      :absent-letters="absentLetters"
-      @letter-pressed="addLetter"
-      @enter="handleEnter"
-      @delete="removeLetter"
-    />
-
-    <div v-if="isFinished" class="mt-4">
-      <router-link to="/">
-        <button type="button" class="btn btn-primary btn-lg">
-          Revenir à la page principale
-        </button>
-      </router-link>
-    </div>
+    <transition name="button">
+      <div v-if="isFinished" class="game-actions">
+        <router-link to="/">
+          <button type="button" class="btn-home">
+            <span>Revenir à la page principale</span>
+          </button>
+        </router-link>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -118,6 +138,15 @@ export default {
       if (this.isFinished) return;
       this.finishGame("échec", this.submittedWords.length);
       this.$router.push("/gameover");
+    },
+
+    handleNouvelleTentative() {
+      if (this.isFinished) return;
+      // Réinitialiser complètement pour une nouvelle tentative fraîche
+      this.currentWord = "";
+      this.submittedWords = [];
+      this.absentLetters.clear();
+      // Le chronomètre est déjà réinitialisé par le composant TempsRestant
     },
 
     addLetter(letter) {
@@ -232,4 +261,293 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.game-container {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transition: background 0.6s ease;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.game-container.game-won {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.game-container.game-lost {
+  background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+}
+
+.game-header {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.game-start-info {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
+}
+
+.game-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-abandon {
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 0.5rem 1.5rem;
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.btn-abandon:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-abandon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.victory-banner {
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 2rem;
+  animation: slideDown 0.6s ease;
+}
+
+.victory-content {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  animation: scaleIn 0.5s ease;
+}
+
+.victory-icon {
+  font-size: 4rem;
+  animation: bounce 1s ease infinite;
+  margin-bottom: 1rem;
+}
+
+.victory-title {
+  color: #11998e;
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  animation: fadeInUp 0.6s ease 0.2s both;
+}
+
+.victory-message {
+  color: #555;
+  font-size: 1.1rem;
+  animation: fadeInUp 0.6s ease 0.4s both;
+}
+
+.words-container {
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 1.5rem;
+}
+
+.submitted-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.word-item {
+  animation: slideInLeft 0.4s ease;
+}
+
+.current-word-display {
+  margin-bottom: 2rem;
+}
+
+.game-actions {
+  margin-top: 2rem;
+  animation: fadeInUp 0.6s ease;
+}
+
+.btn-home {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  padding: 1rem 2.5rem;
+  border-radius: 30px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.btn-home:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Transitions */
+.victory-enter-active, .victory-leave-active {
+  transition: all 0.6s ease;
+}
+
+.victory-enter-from {
+  opacity: 0;
+  transform: translateY(-30px) scale(0.9);
+}
+
+.victory-leave-to {
+  opacity: 0;
+  transform: translateY(-30px) scale(0.9);
+}
+
+.word-enter-active {
+  transition: all 0.4s ease;
+}
+
+.word-enter-from {
+  opacity: 0;
+  transform: translateX(-50px);
+}
+
+.current-word-enter-active, .current-word-leave-active {
+  transition: all 0.3s ease;
+}
+
+.current-word-enter-from, .current-word-leave-to {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.keyboard-enter-active, .keyboard-leave-active {
+  transition: all 0.4s ease;
+}
+
+.keyboard-enter-from, .keyboard-leave-to {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.button-enter-active {
+  transition: all 0.5s ease;
+}
+
+.button-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* Animations */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .game-container {
+    padding: 1rem 0.5rem;
+  }
+
+  .game-header {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .victory-content {
+    padding: 1.5rem;
+  }
+
+  .victory-title {
+    font-size: 2rem;
+  }
+
+  .victory-icon {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .game-controls {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-abandon {
+    width: 100%;
+  }
+}
+</style>
 

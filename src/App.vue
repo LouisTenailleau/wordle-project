@@ -22,22 +22,43 @@ export default {
 </script>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 html, body, #app {
   height: 100%;
-  margin: 0; /* important */
+  margin: 0;
   padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
 #app {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background: #f5f5f5;
 }
 
-/* Le contenu principal prend toute la place disponible */
 .main {
   flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Tu peux remettre du padding si besoin */
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Remove default button styles */
+button {
+  font-family: inherit;
+}
+
+/* Remove default link styles */
+a {
+  text-decoration: none;
+  color: inherit;
+}
 </style>
