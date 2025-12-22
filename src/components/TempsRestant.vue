@@ -1,10 +1,10 @@
 <template>
-  <div class="card text-center p-4 shadow-sm" style="max-width: 350px; margin-left: 2rem; border-radius: 15px;">
+  <div class="chrono-card">
     <!-- Icône du chronomètre -->
-    <div class="mb-3">
+    <div class="chrono-icon">
       <svg
-          width="80"
-          height="80"
+          width="60"
+          height="60"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -20,27 +20,27 @@
     </div>
 
     <!-- Message informatif -->
-    <p class="text-muted mb-2" style="font-size: 0.95rem; font-weight: 500;">
+    <p class="chrono-message">
       Temps restant pour trouver le mot
     </p>
 
     <!-- Affichage du temps -->
-    <h2 class="mb-3" style="font-size: 2.5rem; font-weight: bold; color: #2c3e50;">
+    <h2 class="chrono-time">
       {{ minutes }} : {{ secondes }}
     </h2>
 
     <!-- Boutons d'action -->
-    <div class="d-flex justify-content-center gap-3">
-      <!-- Bouton arrêter (X rouge) -->
+    <div class="chrono-buttons">
+      <!-- Bouton abandonner (X rouge) -->
       <button
-          @click="arreter"
-          class="btn btn-danger rounded-circle"
-          style="width: 50px; height: 50px;"
+          @click="abandonner"
+          class="btn btn-danger chrono-btn"
           :disabled="!estEnCours"
+          title="Abandonner"
       >
         <svg
-            width="24"
-            height="24"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="white"
@@ -51,15 +51,15 @@
         </svg>
       </button>
 
-      <!-- Bouton recommencer (icône refresh) -->
+      <!-- Bouton recommencer une nouvelle tentative (icône refresh) -->
       <button
           @click="recommencer"
-          class="btn btn-secondary rounded-circle"
-          style="width: 50px; height: 50px;"
+          class="btn btn-secondary chrono-btn"
+          title="Recommencer"
       >
         <svg
-            width="24"
-            height="24"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="white"
@@ -84,6 +84,9 @@ const tempsRestant = ref(DUREE_INITIALE)
 const estEnCours = ref(true)
 let intervalId = null
 
+// Définir les emits pour communiquer avec le parent
+const emit = defineEmits(['temps-ecoule', 'abandonner'])
+
 // Format avec zéro devant si nécessaire
 const minutes = computed(() => {
   const min = Math.floor(tempsRestant.value / 60)
@@ -105,8 +108,8 @@ const demarrer = () => {
       tempsRestant.value--
     } else {
       arreter()
-      // Vous pouvez ajouter ici une alerte ou un événement de fin de jeu
       alert('Temps écoulé !')
+      emit('temps-ecoule')
     }
   }, 1000)
 }
@@ -120,12 +123,24 @@ const arreter = () => {
   }
 }
 
+// Abandonner la partie
+const abandonner = () => {
+  arreter()
+  emit('abandonner')
+}
+
 // Recommencer une nouvelle tentative
 const recommencer = () => {
   arreter()
   tempsRestant.value = DUREE_INITIALE
   demarrer()
 }
+
+// Exposer les méthodes pour le parent
+defineExpose({
+  recommencer,
+  arreter
+})
 
 onMounted(() => {
   demarrer()
@@ -137,12 +152,123 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.btn:disabled {
+.chrono-card {
+  background: white;
+  border-radius: 15px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  min-width: 200px;
+  max-width: 280px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.chrono-icon {
+  margin-bottom: 0.75rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.chrono-icon svg {
+  color: #2c3e50;
+}
+
+.chrono-message {
+  color: #6c757d;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+
+.chrono-time {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 1rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chrono-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+}
+
+.chrono-btn {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chrono-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.gap-3 {
-  gap: 1rem;
+.chrono-btn svg {
+  flex-shrink: 0;
+}
+
+/* Responsive pour petits écrans */
+@media (max-width: 768px) {
+  .chrono-card {
+    min-width: 180px;
+    max-width: 240px;
+    padding: 0.75rem;
+  }
+
+  .chrono-icon svg {
+    width: 50px;
+    height: 50px;
+  }
+
+  .chrono-time {
+    font-size: 1.75rem;
+  }
+
+  .chrono-message {
+    font-size: 0.8rem;
+  }
+
+  .chrono-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .chrono-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 576px) {
+  .chrono-card {
+    min-width: 160px;
+    max-width: 200px;
+    padding: 0.5rem;
+  }
+
+  .chrono-time {
+    font-size: 1.5rem;
+    min-height: 2rem;
+  }
+
+  .chrono-buttons {
+    gap: 0.5rem;
+  }
 }
 </style>
