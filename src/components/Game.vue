@@ -28,6 +28,7 @@
 
 
 <script>
+import axios from 'axios';
 import WordDisplay from '@/components/WordDisplay.vue';
 import VirtualKeyboardInput from '@/components/VirtualKeyboardInput.vue';
 
@@ -37,11 +38,29 @@ export default {
   data() {
     return {
       currentWord: "",
-      submittedWords: []
+      submittedWords: [],
+      secretWord: "",
+      baseUrl: "https://vue-project-backend-eta.vercel.app"
     }
   },
 
+  async created() {
+    await this.loadNewGame();
+  },
+
   methods: {
+    async loadNewGame() {
+      try {
+        const response = await axios.get(`${this.baseUrl}/api/new-game`);
+        const data = response.data;
+        // On suppose que l'API renvoie un champ "word"
+        this.secretWord = data.word || "";
+        console.log('Nouveau mot de jeu récupéré :', this.secretWord);
+      } catch (e) {
+        console.error('Erreur lors de la récupération du nouveau mot', e);
+      }
+    },
+
     addLetter(letter) {
       if (this.currentWord.length < 5) {
         this.currentWord += letter;

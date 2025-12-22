@@ -9,6 +9,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   name: "WordValidation",
 
@@ -35,16 +37,15 @@ export default {
       this.isLoading = true;
 
       try {
-        const response = await fetch(
+        const response = await axios.post(
           `${this.baseUrl}/api/check-word`,
+          { word: this.word.toLowerCase() },
           {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ word: this.word.toLowerCase() })
+            headers: { "Content-Type": "application/json" }
           }
         );
 
-        const data = await response.json();
+        const data = response.data;
 
         if (!data.isWord) {
           this.errorMessage = "Mot invalide";
@@ -52,12 +53,11 @@ export default {
         } else {
           this.$emit("validated", data.letters);
         }
-
       } catch (error) {
         this.errorMessage = "Erreur serveur";
+      } finally {
+        this.isLoading = false;
       }
-
-      this.isLoading = false;
     }
   }
 };
