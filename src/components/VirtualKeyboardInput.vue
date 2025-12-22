@@ -11,7 +11,7 @@
         <button
           v-for="key in row"
           :key="key"
-          class="btn btn-primary keyboard-key m-1"
+          :class="['btn', 'keyboard-key', absentLetters.has(key) ? 'bg-secondary text-white m-1' : 'btn-primary m-1']"
           @click="pressKey(key)"
         >
           {{ key }}
@@ -31,7 +31,12 @@
 <script>
 export default {
   name: "VirtualKeyboardInput",
-
+  props: {
+    absentLetters: {
+      type: Object, // un Set
+      default: () => new Set()
+    }
+  },
   data() {
     return {
       keys: [

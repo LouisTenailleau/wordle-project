@@ -70,4 +70,9 @@ div {
   color: black;
 }
 
+.absent {
+  background-color: #b7b7b7;
+  color: black;
+}
+
 </style>
