@@ -3,10 +3,10 @@
     <div
       v-for="i in maxLength"
       :key="i"
-      class="border rounded text-center fw-bold fs-4"
-      style="width: 45px; height: 45px; line-height: 45px;"
+      class="cell text-center fw-bold fs-4"
+      :class="letters[i - 1]?.status"
     >
-      {{ word[i - 1] || "" }}
+      {{ letters[i - 1]?.letter || "" }}
     </div>
   </div>
 </template>
@@ -15,8 +15,14 @@
 export default {
   name: "WordDisplay",
   props: {
-    word: { type: String, default: "" },
-    maxLength: { type: Number, default: 5 }
+    letters: {
+      type: Array,
+      default: []
+    },
+    maxLength: {
+      type: Number,
+      default: 5
+    }
   },
   emits: ["letter-pressed", "delete", "enter"],
   methods: {
@@ -46,4 +52,22 @@ div {
   cursor: text;
   user-select: none;
 }
+.cell {
+  width: 45px;
+  height: 45px;
+  line-height: 45px;
+  border: 2px solid #ccc;
+  border-radius: 6px;
+}
+
+.correct {
+  background-color: #6aaa64;
+  color: white;
+}
+
+.present {
+  background-color: #ffd000;
+  color: black;
+}
+
 </style>

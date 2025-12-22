@@ -12,13 +12,13 @@
       <WordDisplay
         v-for="(word, index) in submittedWords"
         :key="index"
-        :word="word"
+        :letters="word"
         :maxLength="5"
       />
     </div>
 
     <WordDisplay
-      :word="currentWord"
+      :letters="currentLetters"
       :maxLength="5"
       class="mb-3"
       @letter-pressed="addLetter"
@@ -52,42 +52,43 @@ export default {
       startTime: null,
       isFinished: false,
       maxAttempts: 6
-    }
+    };
   },
 
-  async created() {
+  async mounted() {
     await this.loadNewGame();
   },
 
   computed: {
+    currentLetters() {
+      return this.currentWord
+        .split("")
+        .map(l => ({ letter: l.toUpperCase(), status: "current" }));
+    },
     formattedStartDate() {
-      if (!this.startTime) return '';
-      return new Date(this.startTime).toLocaleString();
+      return this.startTime
+        ? new Date(this.startTime).toLocaleString()
+        : "";
     }
   },
 
   methods: {
     async loadNewGame() {
       try {
-        const response = await axios.get(`${this.baseUrl}/api/new-game`);
-        const data = response.data;
-        // On suppose que l'API renvoie un champ "word"
+        const { data } = await axios.get(`${this.baseUrl}/api/new-game`);
         this.secretWord = data.word || "";
         this.startTime = Date.now();
         this.isFinished = false;
         this.submittedWords = [];
         this.currentWord = "";
-        console.log('Nouveau mot de jeu récupéré :', this.secretWord);
       } catch (e) {
-        console.error('Erreur lors de la récupération du nouveau mot', e);
+        console.error("Erreur new-game", e);
       }
     },
 
     addLetter(letter) {
-      if (this.isFinished) return;
-      if (this.currentWord.length < 5) {
-        this.currentWord += letter;
-      }
+      if (this.isFinished || this.currentWord.length >= 5) return;
+      this.currentWord += letter.toUpperCase();
     },
 
     removeLetter() {
@@ -95,46 +96,91 @@ export default {
       this.currentWord = this.currentWord.slice(0, -1);
     },
 
-    handleEnter() {
-      if (this.isFinished) return;
-      if (this.currentWord.length === 5) {
+    async handleEnter() {
+      if (this.isFinished || this.currentWord.length !== 5) return;
+
+      try {
+        const { data } = await axios.post(
+          `${this.baseUrl}/api/check-word`,
+          { word: this.currentWord.toLowerCase() }
+        );
+
+        if (!data.isWord) {
+          alert("Ce mot n'existe pas !");
+          return;
+        }
+
+        const evaluated = this.compareWords(
+          this.currentWord,
+          this.secretWord
+        );
+
         const attemptNumber = this.submittedWords.length + 1;
-        this.submittedWords.push(this.currentWord);
+        this.submittedWords.push(evaluated);
 
-        const guess = this.currentWord.toLowerCase();
-        const target = (this.secretWord || '').toLowerCase();
-
-        if (guess === target) {
-          this.finishGame('succès', attemptNumber);
+        if (this.currentWord.toLowerCase() === this.secretWord.toLowerCase()) {
+          this.finishGame("succès", attemptNumber);
         } else if (attemptNumber >= this.maxAttempts) {
-          this.finishGame('échec', attemptNumber);
+          this.finishGame("échec", attemptNumber);
         }
 
         this.currentWord = "";
+      } catch (e) {
+        console.error("Erreur check-word", e);
       }
+    },
+
+    compareWords(guess, secret) {
+      const result = [];
+      const secretLetters = secret.toLowerCase().split("");
+      const used = Array(secretLetters.length).fill(false);
+
+      for (let i = 0; i < 5; i++) {
+        if (guess[i].toLowerCase() === secretLetters[i]) {
+          result[i] = { letter: guess[i].toUpperCase(), status: "correct" };
+          used[i] = true;
+        }
+      }
+
+      for (let i = 0; i < 5; i++) {
+        if (result[i]) continue;
+
+        const idx = secretLetters.findIndex(
+          (l, j) => l === guess[i].toLowerCase() && !used[j]
+        );
+
+        if (idx !== -1) {
+          result[i] = { letter: guess[i].toUpperCase(), status: "present" };
+          used[idx] = true;
+        } else {
+          result[i] = { letter: guess[i].toUpperCase(), status: "absent" };
+        }
+      }
+
+      return result;
     },
 
     abandonGame() {
       if (this.isFinished) return;
-      const attempts = this.submittedWords.length;
-      this.finishGame('abandon', attempts);
+      this.finishGame("abandon", this.submittedWords.length);
     },
 
     finishGame(result, attempts) {
       this.isFinished = true;
       const endTime = Date.now();
-      const durationSeconds = this.startTime ? Math.round((endTime - this.startTime) / 1000) : 0;
+      const durationSeconds = Math.round(
+        (endTime - this.startTime) / 1000
+      );
 
-      this.$store.commit('addGame', {
-        date: new Date(this.startTime || endTime).toISOString(),
+      this.$store.commit("addGame", {
+        date: new Date(this.startTime).toISOString(),
         durationSeconds,
         attempts,
         result,
         word: this.secretWord
       });
-
-      console.log('Partie terminée :', { durationSeconds, attempts, result, word: this.secretWord });
     }
   }
 };
 </script>
+
