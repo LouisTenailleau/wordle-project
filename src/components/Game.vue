@@ -1,5 +1,10 @@
 <template>
   <div class="game-container" :class="{ 'game-finished': isFinished, 'game-won': isWin, 'game-lost': isFinished && !isWin }">
+    <transition name="fade">
+      <div v-if="showInvalidToast" class="toast-notification">
+        Ce mot n'existe pas !
+      </div>
+    </transition>
     <div class="game-header">
       <div v-if="startTime" class="game-start-info">
         <small>Partie commencée le {{ formattedStartDate }}</small>
@@ -45,6 +50,7 @@
         :letters="currentLetters"
         :maxLength="5"
         class="current-word-display"
+        :class="{ 'shake-error': isInvalidWord }"
         @letter-pressed="addLetter"
         @delete="removeLetter"
         @enter="handleEnter"
@@ -94,6 +100,8 @@ export default {
       maxAttempts: 6,
       absentLetters: new Set(),
       isWin: false,
+      isInvalidWord: false,
+      showInvalidToast: false,
       timerKey: 0,
     };
   },
@@ -153,6 +161,19 @@ export default {
       if (this.isFinished) return;
       this.currentWord = this.currentWord.slice(0, -1);
     },
+  
+    triggerInvalidWord() {
+          this.isInvalidWord = true;
+          this.showInvalidToast = true;
+          
+          setTimeout(() => {
+            this.isInvalidWord = false;
+          }, 500);
+
+          setTimeout(() => {
+            this.showInvalidToast = false;
+          }, 2000);
+    },
 
     async handleEnter() {
       if (this.isFinished || this.currentWord.length !== 5) return;
@@ -164,7 +185,7 @@ export default {
         );
 
         if (!data.isWord) {
-          alert("Ce mot n'existe pas !");
+          this.triggerInvalidWord();
           return;
         }
 
@@ -466,6 +487,41 @@ export default {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+
+.toast-notification {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #333;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 5px;
+  font-weight: bold;
+  z-index: 100;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.shake-error {
+  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+  /* Optional: Make the letters glow red */
+  filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.5)); 
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.3s;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
 }
 
 @keyframes scaleIn {
