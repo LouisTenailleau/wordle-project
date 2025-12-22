@@ -85,7 +85,7 @@ const estEnCours = ref(true)
 let intervalId = null
 
 // Définir les emits pour communiquer avec le parent
-const emit = defineEmits(['temps-ecoule', 'abandonner'])
+const emit = defineEmits(['temps-ecoule', 'abandonner', 'nouvelle-tentative'])
 
 // Format avec zéro devant si nécessaire
 const minutes = computed(() => {
@@ -108,7 +108,6 @@ const demarrer = () => {
       tempsRestant.value--
     } else {
       arreter()
-      alert('Temps écoulé !')
       emit('temps-ecoule')
     }
   }, 1000)
@@ -134,6 +133,7 @@ const recommencer = () => {
   arreter()
   tempsRestant.value = DUREE_INITIALE
   demarrer()
+  emit('nouvelle-tentative')
 }
 
 // Exposer les méthodes pour le parent
@@ -153,15 +153,23 @@ onUnmounted(() => {
 
 <style scoped>
 .chrono-card {
-  background: white;
-  border-radius: 15px;
-  padding: 1rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 1.25rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   text-align: center;
   min-width: 200px;
   max-width: 280px;
   width: 100%;
   flex-shrink: 0;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.chrono-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
 }
 
 .chrono-icon {
@@ -194,6 +202,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.3s ease;
 }
 
 .chrono-buttons {
@@ -212,6 +221,17 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.chrono-btn:hover:not(:disabled) {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.chrono-btn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .chrono-btn:disabled {
