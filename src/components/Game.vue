@@ -27,6 +27,7 @@
     />
 
     <VirtualKeyboardInput
+      :absent-letters="absentLetters"
       @letter-pressed="addLetter"
       @enter="handleEnter"
       @delete="removeLetter"
@@ -51,7 +52,8 @@ export default {
       baseUrl: "https://vue-project-backend-eta.vercel.app",
       startTime: null,
       isFinished: false,
-      maxAttempts: 6
+      maxAttempts: 6,
+      absentLetters: new Set()
     };
   },
 
@@ -81,6 +83,7 @@ export default {
         this.isFinished = false;
         this.submittedWords = [];
         this.currentWord = "";
+        console.log('Nouveau mot de jeu récupéré :', this.secretWord);
       } catch (e) {
         console.error("Erreur new-game", e);
       }
@@ -114,6 +117,12 @@ export default {
           this.currentWord,
           this.secretWord
         );
+
+        evaluated.forEach(l => {
+          if (l.status === "absent") {
+            this.absentLetters.add(l.letter);
+          }
+        });
 
         const attemptNumber = this.submittedWords.length + 1;
         this.submittedWords.push(evaluated);
