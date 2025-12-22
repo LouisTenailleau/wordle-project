@@ -33,7 +33,7 @@ const store = createStore({
         // Pourcentage de victoire
         winRate(state) {
             if (!state.games.length) return 0
-            const wins = state.games.filter(g => g.result === 'succès').length
+            const wins = state.games.filter(g => g.isWin === true || g.result === 'succès').length
             return Math.round((wins / state.games.length) * 100)
         }
     },
