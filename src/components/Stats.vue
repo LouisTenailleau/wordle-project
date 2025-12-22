@@ -95,7 +95,7 @@ export default {
     formatResult(result) {
       if (result === 'succès') return 'Succès';
       if (result === 'échec') return 'Échec';
-      if (result === 'abandon') return 'Abandon';
+      if (result === 'abandon' || result === 'abandoned') return 'Abandon';
       return result;
     }
   }
