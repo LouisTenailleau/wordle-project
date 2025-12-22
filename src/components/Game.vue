@@ -8,6 +8,12 @@
         Abandonner
       </button>
     </div>
+
+    <div v-if="isWin" class="alert alert-success mb-4 text-center" role="alert">
+      <h2 class="mb-3">🎉 Victoire !</h2>
+      <p class="mb-0">Félicitations, vous avez trouvé le mot !</p>
+    </div>
+
     <div class="mb-3">
       <WordDisplay
         v-for="(word, index) in submittedWords"
@@ -27,11 +33,20 @@
     />
 
     <VirtualKeyboardInput
+      v-if="!isFinished"
       :absent-letters="absentLetters"
       @letter-pressed="addLetter"
       @enter="handleEnter"
       @delete="removeLetter"
     />
+
+    <div v-if="isFinished" class="mt-4">
+      <router-link to="/">
+        <button type="button" class="btn btn-primary btn-lg">
+          Revenir à la page principale
+        </button>
+      </router-link>
+    </div>
   </div>
 </template>
 
@@ -54,6 +69,7 @@ export default {
       isFinished: false,
       maxAttempts: 6,
       absentLetters: new Set()
+      isWin: false,
     };
   },
 
@@ -79,8 +95,10 @@ export default {
       try {
         const { data } = await axios.get(`${this.baseUrl}/api/new-game`);
         this.secretWord = data.word || "";
+        console.log("🎯 Mot secret à deviner:", this.secretWord.toUpperCase());
         this.startTime = Date.now();
         this.isFinished = false;
+        this.isWin = false;
         this.submittedWords = [];
         this.currentWord = "";
         console.log('Nouveau mot de jeu récupéré :', this.secretWord);
@@ -176,6 +194,7 @@ export default {
 
     finishGame(result, attempts) {
       this.isFinished = true;
+      this.isWin = result === "succès";
       const endTime = Date.now();
       const durationSeconds = Math.round(
         (endTime - this.startTime) / 1000
@@ -186,7 +205,8 @@ export default {
         durationSeconds,
         attempts,
         result,
-        word: this.secretWord
+        word: this.secretWord,
+        isWin: this.isWin
       });
     }
   }
