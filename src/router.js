@@ -2,6 +2,7 @@ import { createWebHistory, createRouter } from "vue-router";
 import Game from "@/components/Game.vue";
 import Home from "@/components/Home.vue";
 import Stats from "@/components/Stats.vue";
+import Defeat from "@/components/Defeat.vue";
 
 const routes = [
     {
@@ -18,6 +19,11 @@ const routes = [
         path: '/stats',
         name: "Stats",
         component: Stats
+    },
+    {
+        path: '/defeat',
+        name: "Defeat",
+        component: Defeat
     }
 ];
 

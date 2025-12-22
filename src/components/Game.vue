@@ -188,7 +188,8 @@ export default {
 
     abandonGame() {
       if (this.isFinished) return;
-      this.finishGame("abandon", this.submittedWords.length);
+      this.finishGame("abandoned", this.submittedWords.length);
+      this.$router.push("/defeat");
     },
 
     finishGame(result, attempts) {
