@@ -11,13 +11,14 @@
             Jouer
           </button>
         </router-link>
-        
 
         <hr>
 
-        <button type="button" class="btn btn-outline-secondary w-100">
-          Consulter les parties précédentes
-        </button>
+        <router-link to="/stats">
+          <button type="button" class="btn btn-outline-secondary w-100">
+            Consulter les parties précédentes
+          </button>
+        </router-link>
       </div>
     </div>
   </div>
