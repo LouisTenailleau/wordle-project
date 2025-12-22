@@ -68,7 +68,7 @@ export default {
       startTime: null,
       isFinished: false,
       maxAttempts: 6,
-      absentLetters: new Set()
+      absentLetters: new Set(),
       isWin: false,
     };
   },
@@ -95,13 +95,12 @@ export default {
       try {
         const { data } = await axios.get(`${this.baseUrl}/api/new-game`);
         this.secretWord = data.word || "";
-        console.log("🎯 Mot secret à deviner:", this.secretWord.toUpperCase());
+        console.log("Mot secret à deviner:", this.secretWord.toUpperCase());
         this.startTime = Date.now();
         this.isFinished = false;
         this.isWin = false;
         this.submittedWords = [];
         this.currentWord = "";
-        console.log('Nouveau mot de jeu récupéré :', this.secretWord);
       } catch (e) {
         console.error("Erreur new-game", e);
       }
