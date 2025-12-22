@@ -1,5 +1,6 @@
 <template>
   <div class="game-container" :class="{ 'game-finished': isFinished, 'game-won': isWin, 'game-lost': isFinished && !isWin }">
+    
     <transition name="fade">
       <div v-if="showInvalidToast" class="toast-notification">
         Ce mot n'existe pas !
@@ -24,6 +25,7 @@
 
         <div class="words-wrapper">
           <div class="words-scroll-area">
+            
             <transition-group name="word" tag="div" class="submitted-words">
               <WordDisplay
                 v-for="(word, index) in submittedWords"
@@ -35,17 +37,19 @@
             </transition-group>
 
             <transition name="current-word">
-              <WordDisplay
-                v-if="!isFinished"
-                :letters="currentLetters"
-                :maxLength="5"
-                class="current-word-display"
+              <div 
+                v-if="!isFinished" 
+                class="current-word-display" 
                 :class="{ 'shake-error': isInvalidWord }"
-                @letter-pressed="addLetter"
-                @delete="removeLetter"
-                @enter="handleEnter"
-              />
+              >
+                <PhysicalKeyboardInput
+                  v-model="currentWord"
+                  :maxLength="5"
+                  @enter="handleEnter"
+                />
+              </div>
             </transition>
+
           </div>
         </div>
 
@@ -107,10 +111,11 @@
 import axios from 'axios';
 import WordDisplay from '@/components/WordDisplay.vue';
 import VirtualKeyboardInput from '@/components/VirtualKeyboardInput.vue';
+import PhysicalKeyboardInput from '@/components/PhysicalKeyboardInput.vue';
 import TempsRestant from '@/components/TempsRestant.vue';
 
 export default {
-  components: { WordDisplay, VirtualKeyboardInput, TempsRestant },
+  components: { WordDisplay, VirtualKeyboardInput, TempsRestant, PhysicalKeyboardInput },
 
   data() {
     return {
@@ -139,7 +144,6 @@ export default {
         .split("")
         .map(l => ({ letter: l.toUpperCase(), status: "current" }));
     },
-    // 3. FIXED DATE FORMAT TO INCLUDE TIME
     formattedStartDate() {
       if (!this.startTime) return "";
       return new Date(this.startTime).toLocaleString('fr-FR');
@@ -451,8 +455,7 @@ export default {
 
 .link-home { text-decoration: none; width: 100%; display: block; }
 
-/* TOAST NOTIFICATION */
-/* Now positioned relative to the game-container, ensuring it stays on top */
+
 .toast-notification {
   position: absolute;
   top: 5%;

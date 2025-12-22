@@ -1,7 +1,5 @@
 <template>
   <div class="container text-center mt-3">
-
-    <!-- Lignes de lettres -->
     <div class="d-flex flex-column align-items-center gap-2">
       <div
         class="d-flex justify-content-center gap-2"
@@ -12,19 +10,17 @@
           v-for="key in row"
           :key="key"
           :class="['btn', 'keyboard-key', absentLetters.has(key) ? 'bg-secondary text-white m-1' : 'btn-primary m-1']"
-          @click="pressKey(key)"
+          @click="$emit('letter-pressed', key)"
         >
           {{ key }}
         </button>
       </div>
     </div>
 
-    <!-- Ligne spéciale Entrée et Suppression -->
     <div class="d-flex justify-content-center gap-2 mt-3">
-      <button class="btn btn-primary mr-2" @click="pressEnter">Entrée</button>
-      <button class="btn btn-danger keyboard-key ml-2" @click="pressDelete">⌫</button>
+      <button class="btn btn-primary mr-2" @click="$emit('enter')">Entrée</button>
+      <button class="btn btn-danger keyboard-key ml-2" @click="$emit('delete')">⌫</button>
     </div>
-
   </div>
 </template>
 
@@ -33,10 +29,11 @@ export default {
   name: "VirtualKeyboardInput",
   props: {
     absentLetters: {
-      type: Object, // un Set
+      type: Object,
       default: () => new Set()
     }
   },
+  emits: ["letter-pressed", "enter", "delete"],
   data() {
     return {
       keys: [
@@ -45,33 +42,16 @@ export default {
         ["W","X","C","V","B","N"]
       ]
     }
-  },
-
-  methods: {
-    pressKey(key) {
-      this.$emit("letter-pressed", key)
-    },
-    pressEnter() {
-      this.$emit("enter")
-    },
-    pressDelete() {
-      this.$emit("delete")
-    }
-  },
-
-  mounted() {
-  },
-
-  unmounted() {
   }
 }
 </script>
 
 <style scoped>
 .keyboard-key {
-  width: 50px;
+  width: 40px;
   height: 50px;
   padding: 0;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
+  font-weight: bold;
 }
 </style>
