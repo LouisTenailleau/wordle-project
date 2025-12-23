@@ -75,80 +75,67 @@
   </div>
 </template>
 
-<script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-
-// Durée initiale en secondes (10 minutes = 600 secondes)
-const DUREE_INITIALE = 600
-const tempsRestant = ref(DUREE_INITIALE)
-const estEnCours = ref(true)
-let intervalId = null
-
-// Définir les emits pour communiquer avec le parent
-const emit = defineEmits(['temps-ecoule', 'abandonner', 'nouvelle-tentative'])
-
-// Format avec zéro devant si nécessaire
-const minutes = computed(() => {
-  const min = Math.floor(tempsRestant.value / 60)
-  return min.toString().padStart(2, '0')
-})
-
-const secondes = computed(() => {
-  const sec = tempsRestant.value % 60
-  return sec.toString().padStart(2, '0')
-})
-
-// Démarrer le chronomètre
-const demarrer = () => {
-  if (intervalId) return // Éviter les doublons
-
-  estEnCours.value = true
-  intervalId = setInterval(() => {
-    if (tempsRestant.value > 0) {
-      tempsRestant.value--
-    } else {
-      arreter()
-      emit('temps-ecoule')
+<script>
+export default {
+  name: "TempsRestant",
+  props: [],
+  data() {
+    return {
+      DUREE_INITIALE: 600, // 10 minutes
+      tempsRestant: 600,
+      estEnCours: true,
+      intervalId: null
+    };
+  },
+  computed: {
+    minutes() {
+      const min = Math.floor(this.tempsRestant / 60);
+      return min.toString().padStart(2, "0");
+    },
+    secondes() {
+      const sec = this.tempsRestant % 60;
+      return sec.toString().padStart(2, "0");
     }
-  }, 1000)
-}
+  },
+  methods: {
+    demarrer() {
+      if (this.intervalId) return;
 
-// Arrêter le chronomètre
-const arreter = () => {
-  estEnCours.value = false
-  if (intervalId) {
-    clearInterval(intervalId)
-    intervalId = null
+      this.estEnCours = true;
+      this.intervalId = setInterval(() => {
+        if (this.tempsRestant > 0) {
+          this.tempsRestant--;
+        } else {
+          this.arreter();
+          this.$emit("temps-ecoule");
+        }
+      }, 1000);
+    },
+    arreter() {
+      this.estEnCours = false;
+      if (this.intervalId) {
+        clearInterval(this.intervalId);
+        this.intervalId = null;
+      }
+    },
+    abandonner() {
+      this.arreter();
+      this.$emit("abandonner");
+    },
+    recommencer() {
+      this.arreter();
+      this.tempsRestant = this.DUREE_INITIALE;
+      this.demarrer();
+      this.$emit("nouvelle-tentative");
+    }
+  },
+  mounted() {
+    this.demarrer();
+  },
+  beforeDestroy() {
+    this.arreter();
   }
-}
-
-// Abandonner la partie
-const abandonner = () => {
-  arreter()
-  emit('abandonner')
-}
-
-// Recommencer une nouvelle tentative
-const recommencer = () => {
-  arreter()
-  tempsRestant.value = DUREE_INITIALE
-  demarrer()
-  emit('nouvelle-tentative')
-}
-
-// Exposer les méthodes pour le parent
-defineExpose({
-  recommencer,
-  arreter
-})
-
-onMounted(() => {
-  demarrer()
-})
-
-onUnmounted(() => {
-  arreter()
-})
+};
 </script>
 
 <style scoped>
