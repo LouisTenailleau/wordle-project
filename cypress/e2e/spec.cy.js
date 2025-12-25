@@ -11,3 +11,14 @@ describe('Chargement de la page Home.vue', () => {
     cy.contains('button', 'Consulter les statistiques')
   })
 })
+
+
+describe('Test 02 – Lancer une partie', () => {
+  it('redirige vers /game après clic sur "Jouer"', () => {
+    cy.visit('http://localhost:4000/')
+
+    cy.contains('button', 'Jouer').click()
+
+    cy.url().should('include', '/game')
+  })
+})
