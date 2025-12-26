@@ -35,6 +35,11 @@ const store = createStore({
             if (!state.games.length) return 0
             const wins = state.games.filter(g => g.isWin === true || g.result === 'succès').length
             return Math.round((wins / state.games.length) * 100)
+        },
+        // Dernier mot secret
+        lastGameSecretWord(state) {
+            if (!state.games.length) return ""
+            return state.games[state.games.length - 1].word.toUpperCase()
         }
     },
     mutations: {
