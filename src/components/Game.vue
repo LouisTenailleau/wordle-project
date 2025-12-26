@@ -38,7 +38,7 @@
 
             <transition name="current-word">
               <div 
-                v-if="!isFinished" 
+                v-if="!isFinished && !isLoading" 
                 class="current-word-display" 
                 :class="{ 'shake-error': isInvalidWord }"
               >
@@ -56,7 +56,7 @@
         <div class="keyboard-section">
            <transition name="keyboard">
             <VirtualKeyboardInput
-              v-if="!isFinished"
+              v-if="!isFinished && !isLoading"
               :absent-letters="absentLetters"
               @letter-pressed="addLetter"
               @enter="handleEnter"
@@ -131,6 +131,7 @@ export default {
       isInvalidWord: false,
       showInvalidToast: false,
       timerKey: 0,
+      isLoading: true, // État de chargement
     };
   },
 
@@ -152,6 +153,7 @@ export default {
 
   methods: {
     async loadNewGame() {
+      this.isLoading = true; // Début du chargement
       try {
         const { data } = await axios.get(`${this.baseUrl}/api/new-game`);
         this.secretWord = data.word || "";
@@ -165,6 +167,8 @@ export default {
         this.timerKey += 1; 
       } catch (e) {
         console.error("Erreur new-game", e);
+      } finally {
+        this.isLoading = false; // Fin du chargement
       }
     },
     
