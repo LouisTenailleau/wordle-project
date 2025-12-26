@@ -79,3 +79,12 @@ describe('Vérifier que le bouton "Abandonner" redirige correctement', () => {
     cy.url().should('include', '/defeat');
   });
 });
+
+describe('Vérifier que la navigation vers la page des statistiques fonctionne', () => {
+  it('redirige vers la page des statistiques et affiche le titre', () => {
+    cy.visit('http://localhost:4000/');
+    cy.contains('button', 'Consulter les statistiques').click();
+    cy.url().should('include', '/stats');
+    cy.get('.stats-title').should('contain', 'Statistiques de vos parties');
+  });
+});
