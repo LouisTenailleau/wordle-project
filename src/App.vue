@@ -6,7 +6,7 @@
       <router-view />
     </main>
 
-    <Footer />
+    <Footer v-if="$route.path !== '/game'" />
   </div>
 </template>
 
