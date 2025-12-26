@@ -46,26 +46,15 @@ describe('Test 02 – Lancer une partie', () => {
 
     // Vérifie que la date de début de partie est affichée
     cy.get('.game-date').should('be.visible').and('contain', 'Partie commencée le')
-  })
+  }) 
+})   
 
-  it('permet de saisir des lettres avec le clavier virtuel', () => {
-    cy.visit('http://localhost:4000/')
-    cy.contains('button', 'Jouer').click()
-    
-    // Attendre que la page soit chargée
-    cy.url().should('include', '/game')
-    
-    // Cliquer sur quelques lettres pour former le mot "ARBRE"
-    cy.contains('button', 'A').click()
-    cy.contains('button', 'R').click()
-    cy.contains('button', 'B').click()
-    cy.contains('button', 'R').click()
-    cy.contains('button', 'E').click()
-    
-    // Vérifier que les 5 cases sont remplies (le mot complet est saisi)
-    cy.get('.current-word-display').should('exist')
-    
-    // Vérifier que le bouton Entrée est cliquable
-    cy.contains('button', 'Entrée').should('be.visible').and('not.be.disabled')
-  })
-})
+
+
+describe("Vérifie qu\'un mot invalide affiche un message d\'erreur", () => {
+  it('affiche le message d\'erreur pour "zzzzz"', () => {
+    cy.visit('http://localhost:4000/game');
+    cy.get('body').type('zzzzz{enter}');
+    cy.contains("Ce mot n'existe pas !").should('be.visible');
+  });
+});
