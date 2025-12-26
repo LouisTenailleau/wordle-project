@@ -23,3 +23,21 @@
 //
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+
+Cypress.Commands.add('startGame', () => { // Lancer une partie
+    cy.contains('button', 'Jouer').click();
+    cy.get('.current-word-display', { timeout: 10000 }).should('be.visible');
+});
+
+Cypress.Commands.add('typeWord', (word) => {
+    cy.get('body').type(word, { delay: 100 });
+    cy.get('button').contains('Entrée').click();
+});
+
+Cypress.Commands.add('visitStats', () => { // Aller voir les statistiques
+    cy.contains('button', 'Consulter les statistiques').click();
+});
+
+Cypress.Commands.add('abandonGame', () => { // Abandonner la partie
+    cy.get('.btn-abandon').click();
+});
