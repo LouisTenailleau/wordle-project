@@ -70,3 +70,12 @@ describe("Vérifie qu'un mot valide est accepté", () => {
     cy.get('.submitted-words').should('have.length', 1);
   });
 });
+
+describe('Vérifier que le bouton "Abandonner" redirige correctement', () => {
+  it('redirige vers l\'écran de defeat lors du clic sur Abandonner', () => {
+    cy.visit('http://localhost:4000/game');
+    cy.wait(1000);
+    cy.get('.btn-abandon').click();
+    cy.url().should('include', '/defeat');
+  });
+});
