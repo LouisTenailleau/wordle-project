@@ -51,53 +51,10 @@ describe('Test 02 – Lancer une partie', () => {
 
 
 
-describe('Test mot invalide', () => {
-  
+describe("Vérifie qu\'un mot invalide affiche un message d\'erreur", () => {
   it('affiche le message d\'erreur pour "zzzzz"', () => {
     cy.visit('http://localhost:4000/game');
-    
-    // Attendre que le jeu soit chargé
-    cy.wait(3000);
-    
-    // Mock l'API AVANT d'interagir
-    cy.intercept('POST', '**/api/check-word', (req) => {
-      console.log('API appelée avec:', req.body);
-      req.reply({
-        statusCode: 200,
-        body: { isWord: false }
-      });
-    }).as('checkWord');
-
-    // Vérifier que le clavier est visible
-    cy.get('button').contains('Z').should('be.visible');
-    
-    // Cliquer 5 fois sur Z
-    cy.get('button').contains('Z').click();
-    cy.get('button').contains('Z').click();
-    cy.get('button').contains('Z').click();
-    cy.get('button').contains('Z').click();
-    cy.get('button').contains('Z').click();
-    
-    // Vérifier que les 5 lettres sont saisies
-    cy.wait(500);
-    
-    // Cliquer sur Entrée
-    cy.get('button').contains('Entrée').click();
-
-    // Attendre la réponse API
-    cy.wait('@checkWord').then((interception) => {
-      console.log('Réponse API:', interception.response);
-    });
-
-    // Vérifier le message d'erreur avec plusieurs sélecteurs possibles
-    cy.get('body').then(($body) => {
-      // Debug: afficher tout le HTML
-      console.log($body.html());
-    });
-    
-    cy.get('.toast-notification, [class*="toast"], [class*="error"]', { timeout: 10000 })
-      .should('exist')
-      .and('be.visible');
+    cy.get('body').type('zzzzz{enter}');
+    cy.contains("Ce mot n'existe pas !").should('be.visible');
   });
-
 });
