@@ -17,7 +17,10 @@ import Footer from '@/components/Footer.vue';
 
 export default {
   name: 'App',
-  components: { Navbar, Home, Footer }
+  components: { Navbar, Home, Footer },
+  mounted() {
+    this.$store.commit('setGameInProgress', false);
+  }
 }
 </script>
 
