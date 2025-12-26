@@ -24,7 +24,13 @@
         <router-link to="/stats" class="nav-link" @click="closeMenu">
           <span>Statistiques</span>
         </router-link>
-        <router-link to="/game" class="nav-link nav-link-primary" @click="closeMenu">
+        <router-link 
+          to="/game" 
+          class="nav-link nav-link-primary" 
+          :class="{ 'nav-link-disabled': gameInProgress }"
+          @click="handleJouerClick"
+          :event="gameInProgress ? '' : 'click'"
+        >
           <span>Jouer</span>
         </router-link>
       </div>
@@ -40,12 +46,24 @@ export default {
       isMenuOpen: false
     };
   },
+  computed: {
+    gameInProgress() {
+      return this.$store.state.gameInProgress;
+    }
+  },
   methods: {
     toggleMenu() {
       this.isMenuOpen = !this.isMenuOpen;
     },
     closeMenu() {
       this.isMenuOpen = false;
+    },
+    handleJouerClick(event) {
+      if (this.gameInProgress) {
+        event.preventDefault();
+        return;
+      }
+      this.closeMenu();
     }
   }
 };
@@ -152,6 +170,19 @@ export default {
   transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
   background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.nav-link-disabled {
+  opacity: 0.5;
+  cursor: not-allowed !important;
+  pointer-events: none;
+  user-select: none;
+}
+
+.nav-link-disabled:hover {
+  transform: none !important;
+  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3) !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
 }
 
 @media (max-width: 768px) {

@@ -87,6 +87,7 @@
 
         <div class="controls-container">
           <button 
+            v-if="!isWin"
             type="button" 
             class="btn-abandon" 
             @click="abandonGame" 
@@ -139,6 +140,13 @@ export default {
     await this.loadNewGame();
   },
 
+  beforeUnmount() {
+    // Si la partie est toujours en cours quand on quitte la page, la marquer comme abandonnée
+    if (!this.isFinished && this.startTime) {
+      this.finishGame("abandoned", this.submittedWords.length);
+    }
+  },
+
   computed: {
     currentLetters() {
       return this.currentWord
@@ -164,7 +172,8 @@ export default {
         this.submittedWords = [];
         this.currentWord = "";
         this.absentLetters.clear();
-        this.timerKey += 1; 
+        this.timerKey += 1;
+        this.$store.commit('setGameInProgress', true);
       } catch (e) {
         console.error("Erreur new-game", e);
       } finally {
@@ -286,6 +295,8 @@ export default {
         word: this.secretWord,
         isWin: this.isWin
       });
+
+      this.$store.commit('setGameInProgress', false);
     }
   }
 };
@@ -450,6 +461,8 @@ export default {
 .btn-home {
   background: white;
   color: #667eea;
+  width: 100%;
+  cursor: pointer;
 }
 
 .btn-home:hover {
@@ -457,7 +470,12 @@ export default {
   box-shadow: 0 5px 15px rgba(0,0,0,0.2);
 }
 
-.link-home { text-decoration: none; width: 100%; display: block; }
+.link-home { 
+  text-decoration: none; 
+  width: 100%; 
+  display: block;
+  cursor: pointer;
+}
 
 
 .toast-notification {

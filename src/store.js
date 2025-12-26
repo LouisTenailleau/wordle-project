@@ -14,7 +14,8 @@ function loadGamesFromStorage() {
 const store = createStore({
     state() {
         return {
-            games: loadGamesFromStorage() // liste des parties jouées
+            games: loadGamesFromStorage(), // liste des parties jouées
+            gameInProgress: false // indique si une partie est en cours
         }
     },
     getters: {
@@ -51,6 +52,9 @@ const store = createStore({
             } catch (e) {
                 console.error('Erreur lors de la sauvegarde des parties dans le localStorage', e)
             }
+        },
+        setGameInProgress(state, inProgress) {
+            state.gameInProgress = inProgress
         }
     }
 })
