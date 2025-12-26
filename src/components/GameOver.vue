@@ -3,17 +3,16 @@
     <div class="gameover-content">
       <div class="gameover-icon">😔</div>
       <h1 class="gameover-title">Échec</h1>
-      <p class="gameover-message">Vous n'avez pas trouvé le mot à temps.</p>
-      
+      <p class="gameover-message">Dommage ! Le mot à trouver était {{ secretWord }}.</p>
       <div class="gameover-actions">
           <router-link to="/game">
             <button type="button" class="btn-retry">
-              Nouvelle partie
+              Lancer une nouvelle partie
           </button>
         </router-link>
         <router-link to="/">
           <button type="button" class="btn-home">
-            Revenir à la page principale
+            Retourner à la page d’accueil
           </button>
         </router-link>
       </div>
@@ -27,6 +26,11 @@
 <script>
 export default {
   name: "GameOver",
+  computed: {
+    secretWord() {
+      return this.$store.getters.lastGameSecretWord;
+    }
+  },
   methods: {
     getParticleStyle(index) {
       const delay = index * 0.1;

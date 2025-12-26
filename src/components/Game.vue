@@ -15,9 +15,9 @@
           <div v-if="isWin" class="victory-banner">
             <div class="victory-content">
               <div class="victory-icon">🎉</div>
-              <h2 class="victory-title">Victoire !</h2>
+              <h2 class="victory-title">Great victory! You guessed the word {{ secretWord.toUpperCase() }}</h2>
               <button class="btn-restart-win" @click="handleNouvelleTentative">
-                Rejouer
+                Lancer une nouvelle partie
               </button>
             </div>
           </div>
@@ -97,7 +97,7 @@
           
           <router-link v-if="isFinished" to="/" class="link-home">
             <button type="button" class="btn-home">
-              Quitter
+              Retourner à la page d’accueil
             </button>
           </router-link>
         </div>

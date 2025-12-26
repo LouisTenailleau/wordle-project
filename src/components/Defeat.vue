@@ -3,17 +3,17 @@
     <div class="defeat-content">
       <div class="defeat-icon">😔</div>
       <h1 class="defeat-title">Partie abandonnée</h1>
-      <p class="defeat-message">Vous avez abandonné la partie.</p>
+      <p class="defeat-message">Vous avez abandonné la partie. Le mot était {{ secretWord }}</p>
       
       <div class="defeat-actions">
         <router-link to="/">
           <button type="button" class="btn-primary-action">
-            Revenir à la page principale
+            Retourner à la page d’accueil
           </button>
         </router-link>
         <router-link to="/game">
           <button type="button" class="btn-secondary-action">
-            Nouvelle partie
+            Lancer une nouvelle partie
           </button>
         </router-link>
       </div>
@@ -23,7 +23,12 @@
 
 <script>
 export default {
-  name: "Defeat"
+  name: "Defeat",
+  computed: {
+    secretWord() {
+      return this.$store.getters.lastGameSecretWord;
+    }
+  }
 };
 </script>
 
