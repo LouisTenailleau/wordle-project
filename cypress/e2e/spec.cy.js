@@ -46,8 +46,8 @@ describe('Test 02 – Lancer une partie', () => {
 
     // Vérifie que la date de début de partie est affichée
     cy.get('.game-date').should('be.visible').and('contain', 'Partie commencée le')
-  }) 
-})   
+  })
+})
 
 
 
@@ -56,5 +56,17 @@ describe("Vérifie qu\'un mot invalide affiche un message d\'erreur", () => {
     cy.visit('http://localhost:4000/game');
     cy.get('body').type('zzzzz{enter}');
     cy.contains("Ce mot n'existe pas !").should('be.visible');
+    cy.get('.toast-notification').should('be.visible');
+  });
+});
+
+describe("Vérifie qu'un mot valide est accepté", () => {
+  it('accepte le mot "jante" et passe à la ligne suivante', () => {
+    cy.visit('http://localhost:4000/game');
+    cy.wait(1000);
+    cy.get('body').type('jante{enter}');
+    cy.get('.toast-notification').should('not.exist');
+    cy.get('.current-word-display').should('contain', 'JANTE');
+    cy.get('.submitted-words').should('have.length', 1);
   });
 });
