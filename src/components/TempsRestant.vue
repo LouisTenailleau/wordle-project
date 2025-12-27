@@ -84,7 +84,8 @@ export default {
       DUREE_INITIALE: 600, // 10 minutes
       tempsRestant: 600,
       estEnCours: true,
-      intervalId: null
+      intervalId: null,
+      startTime: null,
     };
   },
   computed: {
@@ -102,14 +103,17 @@ export default {
       if (this.intervalId) return;
 
       this.estEnCours = true;
+      this.startTime = Date.now() - ((this.DUREE_INITIALE - this.tempsRestant) * 1000);
+      
       this.intervalId = setInterval(() => {
-        if (this.tempsRestant > 0) {
-          this.tempsRestant--;
-        } else {
+        const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+        this.tempsRestant = Math.max(0, this.DUREE_INITIALE - elapsed);
+        
+        if (this.tempsRestant <= 0) {
           this.arreter();
           this.$emit("temps-ecoule");
         }
-      }, 1000);
+      }, 100);
     },
     arreter() {
       this.estEnCours = false;
