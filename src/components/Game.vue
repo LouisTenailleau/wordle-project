@@ -58,6 +58,8 @@
             <VirtualKeyboardInput
               v-if="!isFinished && !isLoading"
               :absent-letters="absentLetters"
+              :present-letters="presentLetters"
+              :correct-letters="correctLetters"
               @letter-pressed="addLetter"
               @enter="handleEnter"
               @delete="removeLetter"
@@ -128,6 +130,8 @@ export default {
       isFinished: false,
       maxAttempts: 6,
       absentLetters: new Set(),
+      presentLetters: new Set(),
+      correctLetters: new Set(),
       isWin: false,
       isInvalidWord: false,
       showInvalidToast: false,
@@ -172,6 +176,8 @@ export default {
         this.submittedWords = [];
         this.currentWord = "";
         this.absentLetters.clear();
+        this.presentLetters.clear();
+        this.correctLetters.clear();
         this.timerKey += 1;
         this.$store.commit('setGameInProgress', true);
       } catch (e) {
@@ -225,8 +231,23 @@ export default {
         const evaluated = this.compareWords(this.currentWord, this.secretWord);
 
         evaluated.forEach(l => {
-          if (l.status === "absent") {
-            this.absentLetters.add(l.letter);
+          const letter = l.letter;
+
+          if (l.status === "correct") {
+            this.correctLetters.add(letter);
+            this.presentLetters.delete(letter);
+            this.absentLetters.delete(letter);
+          }
+          else if (l.status === "present") {
+            if (!this.correctLetters.has(letter)) {
+              this.presentLetters.add(letter);
+              this.absentLetters.delete(letter);
+            }
+          }
+          else if (l.status === "absent") {
+            if (!this.correctLetters.has(letter) && !this.presentLetters.has(letter)) {
+              this.absentLetters.add(letter);
+            }
           }
         });
 

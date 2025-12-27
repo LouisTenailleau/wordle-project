@@ -9,7 +9,7 @@
         <button
           v-for="key in row"
           :key="key"
-          :class="['btn', 'keyboard-key', absentLetters.has(key) ? 'bg-secondary text-white m-1' : 'btn-primary m-1']"
+          :class="['btn', 'keyboard-key', getKeyClass(key)]"
           @click="$emit('letter-pressed', key)"
         >
           {{ key }}
@@ -31,6 +31,14 @@ export default {
     absentLetters: {
       type: Object,
       default: () => new Set()
+    },
+    presentLetters: {
+      type: Object,
+      default: () => new Set()
+    },
+    correctLetters: {
+      type: Object,
+      default: () => new Set()
     }
   },
   emits: ["letter-pressed", "enter", "delete"],
@@ -41,6 +49,14 @@ export default {
         ["Q","S","D","F","G","H","J","K","L","M"],
         ["W","X","C","V","B","N"]
       ]
+    }
+  },
+  methods: {
+    getKeyClass(key) {
+      if (this.correctLetters.has(key)) return 'bg-success text-white m-1';
+      if (this.presentLetters.has(key)) return 'bg-warning text-dark m-1';
+      if (this.absentLetters.has(key)) return 'bg-secondary text-white m-1';
+      return 'btn-primary m-1';
     }
   }
 }
