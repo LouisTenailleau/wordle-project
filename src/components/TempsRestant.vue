@@ -50,27 +50,6 @@
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </button>
-
-      <!-- Bouton recommencer une nouvelle tentative (icône refresh) -->
-      <button
-          @click="recommencer"
-          class="btn btn-secondary chrono-btn"
-          title="Recommencer"
-      >
-        <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="white"
-            stroke-width="2"
-        >
-          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
-          <path d="M21 3v5h-5"></path>
-          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
-          <path d="M3 21v-5h5"></path>
-        </svg>
-      </button>
     </div>
   </div>
 </template>
@@ -125,12 +104,6 @@ export default {
     abandonner() {
       this.arreter();
       this.$emit("abandonner");
-    },
-    recommencer() {
-      this.arreter();
-      this.tempsRestant = this.DUREE_INITIALE;
-      this.demarrer();
-      this.$emit("nouvelle-tentative");
     }
   },
   mounted() {
