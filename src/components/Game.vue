@@ -15,7 +15,7 @@
           <div v-if="isWin" class="victory-banner">
             <div class="victory-content">
               <div class="victory-icon">🎉</div>
-              <h2 class="victory-title">Great victory! You guessed the word {{ secretWord.toUpperCase() }}</h2>
+              <h2 class="victory-title">Bravo! Vous avez trouvé le mot {{ secretWord.toUpperCase() }}</h2>
               <button class="btn-restart-win" @click="handleNouvelleTentative">
                 Lancer une nouvelle partie
               </button>
